@@ -5,6 +5,7 @@ import {
   BarChart3, BookOpen, Info, ChevronLeft, ChevronRight,
   Search, X, Command, Orbit
 } from 'lucide-react';
+import Scene from '../Scene';
 
 export type AppPage = 'dashboard' | 'overview' | 'telemetry' | 'events' | 'evaluation' | 'evidence' | 'system';
 
@@ -32,13 +33,17 @@ interface ShellProps {
 }
 
 export const AppShell: React.FC<ShellProps> = ({ currentPage, onNavigate, onBackToHero, children }) => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() =>
+    window.matchMedia('(max-width: 1024px)').matches);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const currentItem = NAV_ITEMS.find(n => n.id === currentPage);
 
   return (
-    <div className="flex h-screen bg-[#060b14] text-gray-200 overflow-hidden font-inter">
+    <div className="space-shell relative flex h-screen bg-[#060b14] text-gray-200 overflow-hidden font-inter">
+      <div className="shell-orbit-scene" aria-hidden="true">
+        <Scene mode="ambient" />
+      </div>
 
       {/* ── Mobile overlay ────────────────────────────────────────────────── */}
       <AnimatePresence>
@@ -161,7 +166,7 @@ export const AppShell: React.FC<ShellProps> = ({ currentPage, onNavigate, onBack
       </AnimatePresence>
 
       {/* ── Main area ────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0 overflow-hidden">
 
         {/* Topbar */}
         <header className="flex-shrink-0 h-14 flex items-center gap-3 px-4 md:px-6 bg-[#07101d]/80 backdrop-blur-sm border-b border-[#1a2a3d] z-30">

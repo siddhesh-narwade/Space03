@@ -965,21 +965,21 @@ export const SpaceDashboard: React.FC = () => {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* ── Top bar ────────────────────────────────────────────────────── */}
-      <div className="flex-shrink-0 flex items-center gap-3 px-4 py-2 bg-[#07101d] border-b border-[#1a2a3d]">
+      <div className="flex-shrink-0 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 sm:px-4 py-2 bg-[#07101d] border-b border-[#1a2a3d]">
         {/* Identity */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <Radio size={12} className="text-cyan-400" />
-          <span className="text-[11px] font-bold text-white tracking-wider">OFFBEAT</span>
-          <span className="text-[9px] font-mono text-cyan-400/80">CATCH THE CHANNEL THAT'S OFF BEAT</span>
-          <span className="text-[9px] font-mono text-gray-600">· TELEMETRY ANOMALY INTELLIGENCE</span>
+          <span className="text-[11px] font-bold text-white tracking-wider whitespace-nowrap">OFFBEAT</span>
+          <span className="hidden sm:inline text-[9px] font-mono text-cyan-400/80 whitespace-nowrap">CATCH THE CHANNEL THAT'S OFF BEAT</span>
+          <span className="hidden xl:inline text-[9px] font-mono text-gray-600 whitespace-nowrap">· TELEMETRY ANOMALY INTELLIGENCE</span>
         </div>
 
         {/* Simulated replay badge */}
-        <span className="px-2 py-0.5 bg-[#0d1f30] border border-[#1a3050] rounded text-[9px] font-mono text-[#4a8ab0] tracking-wider">
+        <span className="hidden lg:inline-flex px-2 py-0.5 bg-[#0d1f30] border border-[#1a3050] rounded text-[9px] font-mono text-[#4a8ab0] tracking-wider">
           SIMULATED REPLAY OF STORED DATA
         </span>
 
-        <div className="flex-1" />
+        <div className="hidden lg:block flex-1" />
 
         {/* Main tab switcher */}
         <div className="flex items-center gap-1 bg-[#060b14] border border-[#1a2a3d] rounded-sm p-0.5">
@@ -1010,10 +1010,10 @@ export const SpaceDashboard: React.FC = () => {
       </div>
 
       {/* ── Main 3-panel layout ───────────────────────────────────────── */}
-      <div className="flex-1 flex min-h-0 overflow-hidden">
+      <div className="flex-1 flex min-h-0 overflow-hidden mission-control-panels">
 
         {/* LEFT: Alerts panel */}
-        <div className="flex-shrink-0 w-64 flex flex-col overflow-hidden">
+        <div className="flex-shrink-0 w-64 flex flex-col overflow-hidden mission-control-alerts">
           <AlertsPanel
             events={filteredEvents}
             selected={selectedEvent}
@@ -1028,7 +1028,7 @@ export const SpaceDashboard: React.FC = () => {
         </div>
 
         {/* CENTER: Workspace / Health / Comparison */}
-        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden mission-control-workspace">
           {mainTab === 'workspace' && (
             <EventWorkspace
               event={selectedEvent}
@@ -1048,7 +1048,7 @@ export const SpaceDashboard: React.FC = () => {
         </div>
 
         {/* RIGHT: Investigation panel */}
-        <div className="flex-shrink-0 w-72 flex flex-col overflow-hidden">
+        <div className="flex-shrink-0 w-72 flex flex-col overflow-hidden mission-control-investigation">
           <InvestigationPanel event={selectedEvent} />
         </div>
       </div>

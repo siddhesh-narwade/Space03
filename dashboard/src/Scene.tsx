@@ -3,21 +3,21 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 // ─── Starfield ────────────────────────────────────────────────────────────────
-const Stars = () => {
+const Stars = ({ count = 1800 }: { count?: number }) => {
   const points = useRef<THREE.Points>(null);
 
   const { positions, sizes } = useMemo(() => {
-    const count = 3000;
     const positions = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      positions[i * 3 + 0] = (Math.random() - 0.5) * 200;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 200;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 200;
-      sizes[i] = Math.random() * 1.5 + 0.5;
+      const seed = i + 1;
+      positions[i * 3] = (Math.sin(seed * 12.9898) * 0.5) * 200;
+      positions[i * 3 + 1] = (Math.sin(seed * 78.233) * 0.5) * 200;
+      positions[i * 3 + 2] = (Math.sin(seed * 39.425) * 0.5) * 200;
+      sizes[i] = ((Math.sin(seed * 4.17) + 1) * 0.5) * 1.5 + 0.5;
     }
     return { positions, sizes };
-  }, []);
+  }, [count]);
 
   useFrame((state) => {
     if (points.current) {
@@ -32,14 +32,14 @@ const Stars = () => {
   return (
     <points ref={points}>
       <bufferGeometry>
-        <bufferAttribute attach="attributes-position" count={3000} array={positions} itemSize={3} args={[positions, 3]} />
-        <bufferAttribute attach="attributes-size" count={3000} array={sizes} itemSize={1} args={[sizes, 1]} />
+        <bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} args={[positions, 3]} />
+        <bufferAttribute attach="attributes-size" count={count} array={sizes} itemSize={1} args={[sizes, 1]} />
       </bufferGeometry>
       <pointsMaterial
         size={0.4}
-        color="#ffffff"
+        color="#247c83"
         transparent
-        opacity={0.85}
+        opacity={0.42}
         sizeAttenuation
         vertexColors={false}
       />
@@ -138,14 +138,16 @@ const TelemetryDots = () => {
 };
 
 // ─── Main exported Scene ──────────────────────────────────────────────────────
-export const Scene = ({ onSatelliteClick }: { onSatelliteClick?: () => void }) => {
+export const Scene = ({ mode = 'hero' }: { mode?: 'hero' | 'ambient' }) => {
+  const ambient = mode === 'ambient';
   return (
     <Canvas
-      camera={{ position: [0, 0, 10], fov: 50 }}
+      camera={{ position: [0, 0, ambient ? 17 : 12], fov: ambient ? 48 : 50 }}
       style={{ background: 'transparent', position: 'absolute', inset: 0, zIndex: 1 }}
-      gl={{ alpha: true, antialias: true }}
+      dpr={ambient ? [1, 1.25] : [1, 1.75]}
+      gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
     >
-      <Stars />
+      <Stars count={ambient ? 900 : 1800} />
       <OrbitalCurve />
       <OrbitalCurve2 />
       <TelemetryDots />

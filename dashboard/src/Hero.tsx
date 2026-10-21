@@ -78,7 +78,7 @@ export const Hero = ({ onEnterDashboard }: { onEnterDashboard: () => void }) => 
     <div
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      className="relative w-full h-screen overflow-hidden bg-[#01020a] text-white select-none"
+      className="offbeat-hero relative w-full h-screen overflow-hidden bg-[#01020a] text-white select-none"
     >
       {/* ── Photorealistic hero image (parallax layer) ─────────────────── */}
       <motion.div
@@ -93,13 +93,10 @@ export const Hero = ({ onEnterDashboard }: { onEnterDashboard: () => void }) => 
             backgroundPosition: 'center 30%',
           }}
         />
-        {/* Dark vignette + left gradient for typography readability */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_20%,_rgba(1,2,10,0.55)_100%)]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#01020a] via-[#01020a]/65 to-transparent" />
-        {/* Bottom fade into dashboard */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#01020a] to-transparent" />
-        {/* Top fade */}
-        <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-[#01020a]/60 to-transparent" />
+        <div className="hero-image-wash absolute inset-0" />
+        <div className="hero-left-wash absolute inset-0" />
+        <div className="hero-bottom-wash absolute bottom-0 left-0 right-0 h-32" />
+        <div className="hero-top-wash absolute top-0 left-0 right-0 h-24" />
       </motion.div>
 
       {/* ── Three.js overlay: stars + orbital curves ────────────────────── */}

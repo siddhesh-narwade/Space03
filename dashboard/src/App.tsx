@@ -37,7 +37,7 @@ function App() {
   };
 
   return (
-    <div className="h-full w-full">
+    <div className="theme-light h-full w-full">
       {view === 'hero' ? (
         <Hero onEnterDashboard={() => setView('dashboard')} />
       ) : (
