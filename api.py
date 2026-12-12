@@ -39,6 +39,16 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def strip_public_api_prefix(request, call_next):
+    path = request.scope.get("path", "")
+    if path == "/api":
+        request.scope["path"] = "/"
+    elif path.startswith("/api/"):
+        request.scope["path"] = path[4:] or "/"
+    return await call_next(request)
+
+
 class PredictionRequest(BaseModel):
     telemetry: list[float] = Field(min_length=1, max_length=4096)
 
