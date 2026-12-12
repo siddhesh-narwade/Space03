@@ -25,3 +25,6 @@ dist/
 dashboard/dist/
 .vite/
 dashboard/.vite/
+!artifacts/esa_isolation_forest/
+!artifacts/esa_isolation_forest/models/
+!artifacts/esa_isolation_forest/models/*.joblib
