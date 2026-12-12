@@ -378,11 +378,13 @@ def answer_question(question, detection_context=None):
                     "role": "system",
                     "content": (
                         "Answer using only the supplied source passages. Cite "
-                        "claims with their exact [S#] citation IDs. Never infer "
-                        "what an anonymized channel measures or a failure cause. "
-                        "Do not give spacecraft operating procedures unless a "
-                        "source passage explicitly documents them. If sources "
-                        "do not support an answer, say so."),
+                        "claims with their exact [S#] citation IDs. Respond in "
+                        "the same language as the user's question, including "
+                        "Hindi, Hinglish, or another Indian language when requested. "
+                        "Never infer what an anonymized channel measures or a "
+                        "failure cause. Do not give spacecraft operating procedures "
+                        "unless a source passage explicitly documents them. If "
+                        "sources do not support an answer, say so."),
                 },
                 {
                     "role": "user",
