@@ -218,9 +218,13 @@ def health():
         path.stem.removeprefix("channel_")
         for path in MODEL_DIR.glob("channel_*.joblib")
     ) if MODEL_DIR.is_dir() else []
+    rag_provider = "sarvam" if os.getenv("SARVAM_API_KEY") else (
+        "configured_llm" if os.getenv("RAG_API_KEY") else "local_retrieval"
+    )
     return {
         "status": "ok" if available_channels else "models_unavailable",
         "available_channels": available_channels,
+        "rag_provider": rag_provider,
     }
 
 

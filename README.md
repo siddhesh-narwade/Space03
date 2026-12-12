@@ -250,3 +250,23 @@ If you use this work or benchmark data, please cite the underlying research:
 ## 📄 License
 
 Distributed under the Apache 2.0 License. See [LICENSE.txt](LICENSE.txt) for details.
+
+#### Optional: Sarvam Student RAG Assistant
+
+Create an API key in the [Sarvam dashboard](https://indus.sarvam.ai/key-management) and set it before starting the backend:
+
+**Windows PowerShell**
+
+```powershell
+$env:SARVAM_API_KEY="YOUR_SARVAM_API_KEY"
+$env:RAG_MODEL="sarvam-105b-conversations"
+```
+
+**macOS / Linux**
+
+```bash
+export SARVAM_API_KEY="YOUR_SARVAM_API_KEY"
+export RAG_MODEL="sarvam-105b-conversations"
+```
+
+No key is required for the built-in local retrieval mode. The V2 Sarvam chat endpoint is used automatically when `SARVAM_API_KEY` is configured. Keep the key in environment variables or Render secrets and never commit it to the repository.

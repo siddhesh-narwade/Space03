@@ -282,34 +282,30 @@ def summarize_report(report):
 
 
 def generate_summary(report):
-    endpoint = os.getenv("RAG_CHAT_COMPLETIONS_URL")
-    api_key = os.getenv("RAG_API_KEY")
-    model_name = os.getenv("RAG_MODEL")
-    if not endpoint or not api_key or not model_name:
+    config = _llm_config()
+    if not config:
         return summarize_report(report), "local_template"
 
     prompt = {
-        "model": model_name,
+        "model": config["model"],
         "temperature": 0,
+        "max_tokens": 512,
         "messages": [
             {
                 "role": "system",
                 "content": (
                     "Summarize only the supplied structured telemetry report "
                     "and retrieved references. Do not infer a root cause or "
-                        "treat anomaly scores as probabilities. Mention uncertainty "
-                        "and cite sources only by their supplied citation IDs."),
+                    "treat anomaly scores as probabilities. Mention uncertainty "
+                    "and cite sources only by their supplied citation IDs."),
             },
             {"role": "user", "content": json.dumps(report)},
         ],
     }
     request = urllib.request.Request(
-        endpoint,
+        config["endpoint"],
         data=json.dumps(prompt).encode("utf-8"),
-        headers={
-            "Authorization": "Bearer {}".format(api_key),
-            "Content-Type": "application/json",
-        },
+        headers=_llm_headers(config),
         method="POST",
     )
     try:
@@ -317,7 +313,7 @@ def generate_summary(report):
             result = json.load(response)
         summary = result["choices"][0]["message"]["content"].strip()
         if summary:
-            return summary, "configured_llm"
+            return summary, "sarvam_llm" if config["provider"] == "sarvam" else "configured_llm"
     except (KeyError, IndexError, TypeError, ValueError, OSError):
         pass
     return summarize_report(report), "local_template_fallback"
@@ -372,12 +368,10 @@ def answer_question(question, detection_context=None):
         answer = reason + citation + " " + answer
     generation = "local_retrieval"
 
-    endpoint = os.getenv("RAG_CHAT_COMPLETIONS_URL")
-    api_key = os.getenv("RAG_API_KEY")
-    model_name = os.getenv("RAG_MODEL")
-    if endpoint and api_key and model_name:
+    config = _llm_config()
+    if config:
         payload = {
-            "model": model_name,
+            "model": config["model"],
             "temperature": 0,
             "messages": [
                 {
@@ -401,10 +395,9 @@ def answer_question(question, detection_context=None):
             ],
         }
         request = urllib.request.Request(
-            endpoint,
+            config["endpoint"],
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Authorization": "Bearer {}".format(api_key),
-                     "Content-Type": "application/json"},
+            headers=_llm_headers(config),
             method="POST",
         )
         try:
@@ -413,7 +406,7 @@ def answer_question(question, detection_context=None):
             content = generated["choices"][0]["message"]["content"].strip()
             if content:
                 answer = content
-                generation = "configured_llm"
+                generation = config["provider"]
         except (KeyError, IndexError, TypeError, ValueError, OSError):
             generation = "local_retrieval_fallback"
 
@@ -427,3 +420,37 @@ def answer_question(question, detection_context=None):
         "retrieval_status": "grounded_sources_found",
         "generation": generation,
     }
+
+
+def _llm_config():
+    """Resolve a generic OpenAI-compatible LLM or Sarvam as the provider."""
+    sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
+    endpoint = os.getenv("RAG_CHAT_COMPLETIONS_URL", "").strip()
+    api_key = os.getenv("RAG_API_KEY", "").strip()
+    model_name = os.getenv("RAG_MODEL", "").strip()
+
+    if sarvam_key:
+        return {
+            "endpoint": endpoint or "https://api.sarvam.ai/v2/chat/completions",
+            "api_key": sarvam_key,
+            "model": model_name or "sarvam-105b-conversations",
+            "provider": "sarvam",
+        }
+    if endpoint and api_key and model_name:
+        return {
+            "endpoint": endpoint,
+            "api_key": api_key,
+            "model": model_name,
+            "provider": "configured_llm",
+        }
+    return None
+
+
+def _llm_headers(config):
+    headers = {
+        "Authorization": "Bearer {}".format(config["api_key"]),
+        "Content-Type": "application/json",
+    }
+    if config["provider"] == "sarvam":
+        headers["api-subscription-key"] = config["api_key"]
+    return headers
