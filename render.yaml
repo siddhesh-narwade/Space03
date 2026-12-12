@@ -1,9 +1,28 @@
 services:
   - type: web
     name: offbeat-api
-    env: python
+    runtime: python
+    plan: free
     buildCommand: pip install --upgrade pip && pip install -r requirements.txt
     startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
+      - key: RAG_MODEL
+        value: sarvam-105b-conversations
+      - key: SARVAM_API_KEY
+        sync: false
+
+  - type: web
+    name: offbeat-dashboard
+    runtime: static
+    plan: free
+    buildCommand: cd dashboard && npm install && npm run build
+    staticPublishPath: dashboard/dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: offbeat-api
+          property: host

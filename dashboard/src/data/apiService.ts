@@ -86,7 +86,12 @@ export interface HealthResponse {
   available_channels: string[];
 }
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '/api';
+const configuredApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/$/, '');
+const API_BASE = configuredApiUrl
+  ? (/^https?:\/\//i.test(configuredApiUrl)
+    ? configuredApiUrl
+    : `https://${configuredApiUrl}`)
+  : '/api';
 
 export const apiService = {
   // Check backend health
