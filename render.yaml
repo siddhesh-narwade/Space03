@@ -2,7 +2,6 @@ services:
   - type: web
     name: offbeat-api
     runtime: python
-    plan: free
     buildCommand: pip install --upgrade pip && pip install -r requirements.txt
     startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -17,7 +16,6 @@ services:
   - type: web
     name: offbeat-dashboard
     runtime: static
-    plan: free
     buildCommand: cd dashboard && npm install && npm run build
     staticPublishPath: dashboard/dist
     envVars:
